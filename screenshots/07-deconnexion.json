@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "url": "http://127.0.0.1:18765/api/auth/logout",
+  "status": 200,
+  "request": null,
+  "response": {
+    "message": "Déconnexion réussie"
+  },
+  "captured_at": "2026-12-25T08:39:40.991611+00:00"
+}

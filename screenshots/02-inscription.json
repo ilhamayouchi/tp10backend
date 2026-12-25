@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "url": "http://127.0.0.1:18765/api/auth/register",
+  "status": 201,
+  "request": {
+    "email": "alice-9417bcbe@example.test",
+    "password": "[masqué]",
+    "name": "Alice",
+    "password_confirmation": "[masqué]"
+  },
+  "response": {
+    "access_token": "[masqué]",
+    "token_type": "Bearer"
+  },
+  "captured_at": "2026-12-25T08:38:58.908334+00:00"
+}

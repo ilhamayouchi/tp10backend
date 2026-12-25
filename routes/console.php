@@ -1,0 +1,2 @@
+<?php
+// Commandes Artisan personnalisées.

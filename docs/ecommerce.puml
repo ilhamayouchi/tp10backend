@@ -1,0 +1,48 @@
+@startuml
+hide methods
+skinparam classAttributeIconSize 0
+class Category {
+  id : bigint <<PK>>
+  name : string <<unique>>
+  description : text?
+}
+class Product {
+  id : bigint <<PK>>
+  category_id : bigint <<FK>>
+  name : string
+  price : decimal(8,2)
+  stock : int
+  description : text?
+}
+class Client {
+  id : bigint <<PK>>
+  first_name : string
+  last_name : string
+  email : string <<unique>>
+  phone : string?
+  address : text?
+}
+class Order {
+  id : bigint <<PK>>
+  client_id : bigint <<FK>>
+  total_amount : decimal(10,2)
+  status : enum
+}
+class OrderItem {
+  id : bigint <<PK>>
+  order_id : bigint <<FK>>
+  product_id : bigint <<FK>>
+  quantity : int
+  unit_price : decimal(8,2)
+}
+Category "1" -- "0..*" Product : products
+Client "1" -- "0..*" Order : orders
+Order "1" -- "0..*" OrderItem : items
+Product "1" -- "0..*" OrderItem : orderItems
+Order "0..*" .. "0..*" Product : belongsToMany via OrderItem
+Client "1" .. "0..1" Order : latestOrder (hasOne of many)
+note right of OrderItem
+  Unique(order_id, product_id)
+  Le service exige au moins 1 ligne par commande.
+end note
+@enduml

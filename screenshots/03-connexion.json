@@ -1,0 +1,15 @@
+{
+  "method": "POST",
+  "url": "http://127.0.0.1:18765/api/auth/login",
+  "status": 200,
+  "request": {
+    "email": "alice-9417bcbe@example.test",
+    "password": "[masqué]",
+    "device_name": "Chrome local"
+  },
+  "response": {
+    "access_token": "[masqué]",
+    "token_type": "Bearer"
+  },
+  "captured_at": "2026-12-25T08:39:05.118772+00:00"
+}
