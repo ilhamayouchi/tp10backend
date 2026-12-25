@@ -18,7 +18,7 @@ Renseigner les paramètres DB dans `.env` avant de continuer. La migration Sanct
 ```powershell
 php artisan migrate --seed
 php artisan test
-php artisan serve
+php artisan serve --no-reload
 ```
 
 ## Vérification avec Postman et curl
@@ -64,53 +64,90 @@ La Gate `admin-only` protège les clients et les écritures sur les catégories.
 
 Cette API utilise exclusivement des jetons personnels, valables 1 440 minutes par défaut. Le mode SPA à cookies est désactivé. Configurer FRONTEND_URL pour CORS. Garder .env hors de Git. Pour un déploiement, imposer HTTPS au serveur web, désactiver APP_DEBUG et utiliser `php artisan config:cache`. Le projet conserve Laravel 10 pour cet exercice. Composer a signalé des vulnérabilités. Exécuter `composer audit` et mettre à niveau les dépendances avant tout usage en production.
 
-## Résultats sur le PC
+## Tests dans Postman
 
-Les tests PHPUnit utilisent SQLite en mémoire. GitHub Actions les relance sur PHP 8.3. Les huit captures Chrome ci-dessous montrent les réponses HTTP de Laravel avec MariaDB, mises en page par le script du TP9 adapté. Les secrets sont masqués. Pour reproduire les captures sur une base locale jetable initialisée, lancer `python scripts/capture_api.py --confirm-demo` avec le serveur actif et ajouter `--browser` suivi du chemin de Chrome si nécessaire.
+### Inscription · 201 Created
 
-### 01-anonyme
+La requête `POST /api/auth/register` crée le compte et renvoie un premier jeton Bearer.
+
+![Inscription réussie dans Postman](screenshots/inscription.png)
+
+### Connexion · 200 OK
+
+La requête `POST /api/auth/login` identifie l’appareil avec `device_name`. Le serveur délivre un nouveau jeton pour cet appareil.
+
+![Connexion réussie dans Postman](screenshots/connexion.png)
+
+> Ces captures originales contiennent les identifiants et les jetons du compte de démonstration local. Ne pas les réutiliser ni diffuser les captures publiquement.
+
+## Vérification des accès dans Chrome
+
+Les deux routes du catalogue restent publiques, comme dans le Lab 9. Pour les deux autres requêtes, Chrome ne transmet aucun jeton Bearer. Le serveur répond donc `Unauthenticated.` avant de vérifier le rôle du compte.
+
+### Catalogue public
+
+[GET /api/categories](screenshots/categories.png) renvoie les trois catégories avec le nombre de produits associés.
+
+![Liste publique des catégories](screenshots/categories.png)
+
+[GET /api/products](screenshots/produits.png) affiche 15 produits sur 16 en première page.
+
+![Première page du catalogue](screenshots/produits.png)
+
+### Routes protégées · 401 Unauthorized
+
+| GET /api/clients | GET /api/orders |
+| --- | --- |
+| ![Clients sans jeton](screenshots/clients.png) | ![Commandes sans jeton](screenshots/commandes.png) |
+| Accès réservé aux administrateurs. | Un utilisateur connecté voit ses commandes. Un administrateur peut toutes les consulter. |
+
+## Tests complémentaires de l’API
+
+Les tests PHPUnit utilisent SQLite en mémoire. GitHub Actions les relance sur PHP 8.3. Les huit captures Chrome ci-dessous montrent les réponses HTTP de Laravel avec MariaDB, mises en page par le script du TP9 adapté. Les secrets sont masqués dans ces huit captures automatisées. Pour reproduire les captures sur une base locale jetable initialisée, lancer `python scripts/capture_api.py --confirm-demo` avec le serveur actif et ajouter `--browser` suivi du chemin de Chrome si nécessaire.
+
+### Profil sans jeton · 401
 
 ![01-anonyme](screenshots/01-anonyme.png)
 
 [Réponse JSON](screenshots/01-anonyme.json)
 
-### 02-inscription
+### Création du compte · 201
 
 ![02-inscription](screenshots/02-inscription.png)
 
 [Réponse JSON](screenshots/02-inscription.json)
 
-### 03-connexion
+### Connexion par appareil · 200
 
 ![03-connexion](screenshots/03-connexion.png)
 
 [Réponse JSON](screenshots/03-connexion.json)
 
-### 04-profil
+### Profil et rôle USER · 200
 
 ![04-profil](screenshots/04-profil.png)
 
 [Réponse JSON](screenshots/04-profil.json)
 
-### 05-interdit
+### Création de produit refusée au rôle USER · 403
 
 ![05-interdit](screenshots/05-interdit.png)
 
 [Réponse JSON](screenshots/05-interdit.json)
 
-### 06-commande
+### Commande du client connecté · 201
 
 ![06-commande](screenshots/06-commande.png)
 
 [Réponse JSON](screenshots/06-commande.json)
 
-### 07-deconnexion
+### Déconnexion · 200
 
 ![07-deconnexion](screenshots/07-deconnexion.png)
 
 [Réponse JSON](screenshots/07-deconnexion.json)
 
-### 08-revocation
+### Jeton révoqué · 401
 
 ![08-revocation](screenshots/08-revocation.png)
 
